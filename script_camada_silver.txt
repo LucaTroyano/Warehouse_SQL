@@ -1,0 +1,58 @@
+CREATE Procedure sp_CreateSilverTables
+AS
+BEGIN
+
+    DROP TABLE IF EXISTS Silver.Product;
+    CREATE TABLE Silver.Product AS
+    SELECT
+        ProductID,
+        Name as ProductName,
+        ProductNumber,
+        Color,
+        StandardCost,
+        ListPrice,
+        SellStartDate,
+        SellEndDate
+    FROM SalesLT.Product
+    WHERE SellEndDate IS NULL;
+
+    DROP TABLE IF EXISTS Silver.Customer;
+    CREATE TABLE Silver.Customer AS
+    SELECT
+        CustomerID,
+        CONCAT(FirstName, ' ', LastName) AS FullName,
+        CompanyName,
+        EmailAddress,
+        Phone
+    FROM SalesLT.Customer
+    WHERE EmailAddress IS NOT NULL;
+
+    DROP TABLE IF EXISTS Silver.SalesOrderHeader
+    CREATE TABLE Silver.SalesOrderHeader AS
+    SELECT 
+        SalesOrderID,
+        CustomerID,
+        CAST(OrderDate AS DATE) AS OrderDate,
+        CAST(ShipDate AS DATE) AS ShipDate,
+        SubTotal,
+        TaxAmt,
+        Freight,
+        TotalDue
+    FROM SalesLT.SalesOrderHeader
+    WHERE Status <> 4;
+
+    DROP TABLE IF EXISTS Silver.SalesOrderDetail;
+    CREATE TABLE Silver.SalesOrderDetail AS
+    SELECT 
+        SalesOrderID,
+        ProductID,
+        OrderQty,
+        UnitPrice,
+        UnitPriceDiscount,
+        (UnitPrice * OrderQty) AS TotalLine
+    FROM SalesLT.SalesOrderDetail
+    WHERE OrderQty > 0;
+
+    PRINT 'Tabelas Silver criadas com sucesso.'
+
+END;

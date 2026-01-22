@@ -1,0 +1,39 @@
+CREATE PROCEDURE sp_CreateGoldTables
+AS
+BEGIN
+
+    DROP TABLE IF EXISTS Gold.sales_summary;
+    CREATE TABLE Gold.sales_summary AS
+    SELECT
+        CAST(FORMAT(OrderDate, 'yyyy-MM') AS CHAR(7)) AS Month,
+        SUM(TotalDue) AS TotalRenevue,
+        COUNT(SalesOrderID) AS TotalOrders
+    FROM Silver.SalesOrderHeader
+    GROUP BY FORMAT(OrderDate, 'yyyy-MM');
+
+    DROP TABLE IF EXISTS Gold.product_performance;
+    CREATE TABLE Gold.product_performance AS
+    SELECT
+        d.ProductID,
+        p.ProductName,
+        SUM(d.TotalLine) AS TotalRenevue,
+        SUM(d.OrderQty) AS TotalQuantitySold
+    FROM Silver.SalesOrderDetail d 
+    JOIN Silver.Product p 
+        ON d.ProductID = p.ProductID
+    GROUP BY d.ProductID, p.ProductName;
+
+    DROP TABLE IF EXISTS Gold.customer_behaviour;
+    CREATE TABLE Gold.customer_behaviour AS 
+    SELECT
+        c.CustomerID,
+        c.FullName,
+        SUM(h.TotalDue) AS TotalSpent,
+        COUNT(h.SalesOrderID) AS TotalOrders
+    FROM Silver.SalesOrderHeader h
+    JOIN Silver.Customer c ON h.CustomerID = c.CustomerID
+    GROUP BY c.CustomerID, c.FullName
+
+    PRINT 'Tabelas Gold criadas com sucesso.'
+
+END;
